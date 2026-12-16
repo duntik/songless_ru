@@ -49,8 +49,12 @@
     if (k === K.DOWN) { if (i + cols < n) return i + cols; return Math.floor(i / cols) < Math.floor((n - 1) / cols) ? n - 1 : i; }
     return i;
   };
-  // Шаг по ряду.
-  UI.rowStep = function (k, i, n) { return k === K.LEFT ? Math.max(0, i - 1) : k === K.RIGHT ? Math.min(n - 1, i + 1) : i; };
+  // Шаг по ряду; wrap — ходить по кругу.
+  UI.rowStep = function (k, i, n, wrap) {
+    if (n < 1 || (k !== K.LEFT && k !== K.RIGHT)) return i;
+    var j = i + (k === K.LEFT ? -1 : 1);
+    return wrap ? (j + n) % n : Math.max(0, Math.min(n - 1, j));
+  };
 
   // Окно со списком действий. open({ cover, title, sub, options: [{ title, sub, run }] }).
   UI.modal = function (box) {

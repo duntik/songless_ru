@@ -27,10 +27,28 @@ function load(url,push){
    var inj='<script>window.__tvWritten=true;try{history.replaceState({},String(),'+JSON.stringify(url)+');}catch(e){window.__rsErr=String(e);}</scr'+'ipt><script>'+code+'</scr'+'ipt>';
    var m=/<head[^>]*>/i.exec(html);
    if(m)html=html.slice(0,m.index+m[0].length)+inj+html.slice(m.index+m[0].length);else html=inj+html;
-   app.document.open();app.document.write(html);app.document.close();busy=false;
-  }catch(e){dbg('write failed '+e);busy=false;open1(url);}
+  }catch(e){dbg('inject failed '+e);}
+  put(url,html,Date.now(),false);
  };
  x.send();
+}
+// Записать страницу в дочернее окно. Если там сейчас настоящая страница сайта (после игры), писать в неё нельзя:
+// сначала уводим окно на about:blank и ждём, пока оно станет «нашим».
+function put(url,html,t,blanked){
+ try{app.document.open();app.document.write(html);app.document.close();busy=false;lastLoad=Date.now();return;}catch(e){if(!blanked)dbg('write failed '+e);}
+ if(!blanked){try{app.__tvPass=true;}catch(e){}try{app.location.replace('about:blank');}catch(e){dbg('blank failed '+e);}}
+ if(Date.now()-t>3000){fresh(url,html);return;}
+ setTimeout(function(){var ok=false;try{ok=String(app.location.href)==='about:blank';}catch(e){}
+  if(ok)put(url,html,t,true);else if(Date.now()-t>3000)fresh(url,html);else put(url,html,t,true);},80);
+}
+// Крайний случай: новое окно под другим именем, старое закрываем уже после записи.
+var wn=0;
+function fresh(url,html){dbg('fresh window for '+url);var old=app;
+ try{app=window.open('about:blank','app'+(++wn),'scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
+ if(!app){busy=false;app=old;fail('E window blocked');return;}
+ try{app.document.open();app.document.write(html);app.document.close();}catch(e){dbg('fresh write failed '+e);}
+ busy=false;lastLoad=Date.now();
+ setTimeout(function(){try{if(old&&old!==app)old.close();}catch(e){}},300);
 }
 function open1(url){dbg('open1 '+url);try{if(app)app.close();}catch(e){}
  try{app=window.open('about:blank','app','scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}

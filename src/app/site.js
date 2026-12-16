@@ -147,6 +147,12 @@
   // Поле ответа сайта: держим его «только для чтения», чтобы телевизор не открывал свою клавиатуру,
   // а значение ставим в обход React.
   S.lockInput = function (inp) { try { inp.readOnly = true; inp.setAttribute('inputmode', 'none'); } catch (e) {} };
+  // Сайт сам ставит курсор в поле ответа (после запуска отрывка, после перерисовки) — и телевизор тут же открывает
+  // свою клавиатуру, перехватывая пульт. Поэтому на странице игры чужой focus() для полей ввода отключён,
+  // а фокус ставим только мы и только на заблокированное поле.
+  var rawFocus = HTMLInputElement.prototype.focus, allow = false;
+  HTMLInputElement.prototype.focus = function () { if (S.isPlay() && !allow && !U.ours(this)) return; return rawFocus.apply(this, arguments); };
+  S.focusInput = function (inp, locked) { if (locked !== false) S.lockInput(inp); allow = true; try { inp.focus(); } catch (e) {} allow = false; };
   S.setInput = function (inp, v) {
     try { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inp, v); inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
   };

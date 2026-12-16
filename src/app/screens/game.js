@@ -23,7 +23,7 @@
   function openPanel() {
     var R = st.R; if (!R || !R.inp) return;
     st.panel = true; st.kz = 'k'; st.kr = 0; st.kc = 0; st.sug = [];
-    site.lockInput(R.inp); try { R.inp.focus(); } catch (e) {}
+    site.focusInput(R.inp);
     setText('');
   }
   function closePanel() { st.panel = false; st.sug = []; setText(''); if (st.R && st.R.inp) { try { st.R.inp.blur(); } catch (e) {} } }
@@ -104,7 +104,7 @@
     if (st.panel) {
       if (!R.inp) st.panel = false;
       else {
-        if (document.activeElement !== R.inp) { try { R.inp.focus(); } catch (e) {} }
+        if (document.activeElement !== R.inp) site.focusInput(R.inp);
         st.sug = R.suggestions.map(U.txt);
         if (st.si >= st.sug.length) st.si = Math.max(0, st.sug.length - 1);
         if (st.kz === 's' && !st.sug.length) st.kz = 'k';
@@ -152,11 +152,11 @@
     if (st.zone === 'bar') {
       if (k === K.UP) { if (st.R && st.R.tabView.length) st.zone = 'tabs'; }
       else if (k === K.OK) { var b = st.bar[st.bi]; if (b) b.run(); }
-      else st.bi = T.ui.rowStep(k, st.bi, st.bar.length);
+      else st.bi = T.ui.rowStep(k, st.bi, st.bar.length, true);
     } else {
       if (k === K.DOWN) st.zone = 'bar';
       else if (k === K.OK) { var tb = st.R && st.R.tabs[st.ti]; if (tb) T.fire(tb); st.zone = 'bar'; }
-      else st.ti = T.ui.rowStep(k, st.ti, st.R ? st.R.tabView.length : 0);
+      else st.ti = T.ui.rowStep(k, st.ti, st.R ? st.R.tabView.length : 0, true);
     }
     tick();
   }

@@ -69,7 +69,8 @@
     var e = SP.cur; if (!e) return;
     if (!isText(e)) { T.fire(e); return; }
     // Текстовое поле: фокус открывает клавиатуру телевизора.
-    if (document.activeElement === e) { e.blur(); setTimeout(function () { e.focus(); }, 60); } else e.focus();
+    var go = function () { if (e.tagName === 'INPUT') T.site.focusInput(e, false); else e.focus(); };
+    if (document.activeElement === e) { e.blur(); setTimeout(go, 60); } else go();
     SP.ime = true;
   }
   function back() {
