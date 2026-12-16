@@ -23,6 +23,7 @@ function css(){U.css();if(document.getElementById('tvp-css'))return;var s=[
 '.tvm .lr.f{transform:none}'
 ];var st=document.createElement('style');st.id='tvp-css';st.textContent=s.join(NL);document.documentElement.appendChild(st);}
 function xhr(u,cb){var x=new XMLHttpRequest();x.open('GET',U.base()+u);x.onload=function(){var j=null;try{j=JSON.parse(x.responseText);}catch(e){}cb(j);};x.onerror=function(){cb(null);};x.send();}
+function num(n){var s=String(Math.round(n)),o=String();while(s.length>3){o=' '+s.slice(-3)+o;s=s.slice(0,-3);}return s+o;}
 function note(t){P.eg.appendChild(el('div','em',t));}
 function build(){
  css();
@@ -75,7 +76,7 @@ function fillTop(){
  a.forEach(function(u,i){var d=el('div',i<3?'lr t3':'lr');d.appendChild(el('div','rk','#'+(i+1)));
   var src=u.photoUrl?(String(u.photoUrl).indexOf('http')===0?u.photoUrl:U.base()+u.photoUrl):null;
   if(src){var im=el('img');im.loading='lazy';im.src=src;d.appendChild(im);}else d.appendChild(el('div','av'));
-  d.appendChild(el('div','un',u.username));d.appendChild(el('div','sv',U.fmt(u.score||0)));P.eg.appendChild(d);P.ec.push(d);});
+  d.appendChild(el('div','un',u.username));d.appendChild(el('div','sv',num(u.score||0)));P.eg.appendChild(d);P.ec.push(d);});
 }
 function load(){
  if(P.kind==='art'){note('Загрузка исполнителей…');xhr('/api/artists',function(j){P.eg.textContent=String();if(!j||!j.artists){note('Не удалось загрузить список');return;}P.all=j.artists;try{var s=JSON.parse(sessionStorage.getItem('tvp-sel')||'[]');P.sel=P.all.filter(function(a){return s.indexOf(a.yandexId)>=0;});}catch(e){}P.zone='grid';refill();selLine();});selLine();}
