@@ -42,7 +42,18 @@
       b.push({ label: '⌨ Ответить', run: openPanel });
       if (R.skip) b.push({ label: U.txt(R.skip), run: function () { setText(''); setTimeout(function () { if (st.R && st.R.skip) T.fire(st.R.skip); }, 120); } });
     } else {
-      R.btns.slice(0, 4).forEach(function (x, i) { b.push({ label: U.txt(x) || x.getAttribute('aria-label'), run: function () { var y = st.R && st.R.btns[i]; if (y) T.fire(y); } }); });
+      // «Послушать трек» на сайте открывает плеер Яндекс Музыки, которым с пульта не управлять, — вместо него YouTube.
+      var yt = false;
+      R.btns.forEach(function (x, i) {
+        var label = U.txt(x) || x.getAttribute('aria-label') || '', up = label.toUpperCase();
+        if (up.indexOf('РЕКЛАМА') === 0) return;
+        if (up.indexOf('ПОСЛУШАТЬ') === 0) {
+          if (!yt && R.title) { yt = true; b.push({ label: '▶ Слушать на YouTube', run: function () { T.youtube((st.R.artist + ' ' + st.R.title).trim()); } }); }
+          return;
+        }
+        b.push({ label: label, run: function () { var y = st.R && st.R.btns[i]; if (y) T.fire(y); } });
+      });
+      b = b.slice(0, 4);
     }
     st.bar = b;
   }

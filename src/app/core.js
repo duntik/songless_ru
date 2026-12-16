@@ -35,6 +35,11 @@
   T.log = function (m) { post({ action: 'log', msg: String(m) }); };
   T.nav = function (url) { if (url.charAt(0) === '/') url = T.site.base() + url; if (hasParent()) post({ action: 'nav', url: url }); else location.href = url; };
   T.back = function () { T.log('back hasParent=' + hasParent() + ' opener=' + !!window.opener + ' written=' + !!window.__tvWritten + ' at ' + location.href); if (hasParent()) post({ action: 'back' }); else if (location.pathname === '/' || history.length <= 1) T.exit(); else history.back(); };
+  // Послушать трек целиком: загрузчик находит его на YouTube и открывает в отдельном окне (Назад — закрыть).
+  T.youtube = function (q) {
+    T.log('youtube ' + q);
+    if (hasParent()) post({ action: 'yt', q: q }); else window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q));
+  };
   T.exit = function () { post({ action: 'exit' }); try { tizen.application.getCurrentApplication().exit(); } catch (x) {} };
   T.stop = function (ev) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); };
 
