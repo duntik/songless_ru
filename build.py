@@ -58,6 +58,9 @@ def main():
     if html.count(MARK) != 1:
         sys.exit("В src/loader.html должна быть ровно одна метка " + MARK)
     html = html.replace(MARK, code)
+    # --debug http://адрес:порт — куда слать журнал; без флага отладка выключена.
+    debug = sys.argv[sys.argv.index("--debug") + 1] if "--debug" in sys.argv else ""
+    html = html.replace("/*__DBG__*/", debug)
 
     os.makedirs(DIST, exist_ok=True)
     with open(os.path.join(DIST, "bundle.js"), "w", encoding="utf-8") as f:

@@ -31,8 +31,10 @@
   function hasParent() { try { return !!(window.__tvWritten || (window.opener && window.opener !== window)); } catch (x) { return false; } }
   function post(m) { try { (window.opener || window.parent).postMessage(m, '*'); return true; } catch (x) { return false; } }
   T.hasParent = hasParent;
+  // Журнал для отладочной сборки: уходит загрузчику, а тот пересылает его на компьютер.
+  T.log = function (m) { post({ action: 'log', msg: String(m) }); };
   T.nav = function (url) { if (url.charAt(0) === '/') url = T.site.base() + url; if (hasParent()) post({ action: 'nav', url: url }); else location.href = url; };
-  T.back = function () { if (hasParent()) post({ action: 'back' }); else if (location.pathname === '/' || history.length <= 1) T.exit(); else history.back(); };
+  T.back = function () { T.log('back hasParent=' + hasParent() + ' opener=' + !!window.opener + ' written=' + !!window.__tvWritten + ' at ' + location.href); if (hasParent()) post({ action: 'back' }); else if (location.pathname === '/' || history.length <= 1) T.exit(); else history.back(); };
   T.exit = function () { post({ action: 'exit' }); try { tizen.application.getCurrentApplication().exit(); } catch (x) {} };
   T.stop = function (ev) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); };
 
@@ -115,6 +117,7 @@
   T.start = function () {
     var st = document.createElement('style'); st.id = 'tv-css'; st.textContent = T.cssText || ''; document.documentElement.appendChild(st);
     showSplash();
+    T.log('start ' + location.href + ' opener=' + !!window.opener + ' written=' + !!window.__tvWritten);
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('keyup', eat, true);
     window.addEventListener('keypress', eat, true);

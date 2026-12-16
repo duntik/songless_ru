@@ -5,6 +5,9 @@
 <script type="text/plain" id="tvjs">/*__TVJS__*/</script>
 <script>
 var URL0='https://songless.ru/';
+// Отладка: сборка с --debug <адрес> шлёт сюда журнал (python3 -m http.server на компьютере в той же сети).
+var DBG='/*__DBG__*/';var dn=0;
+function dbg(s){if(DBG.indexOf('http')!==0)return;try{new Image().src=DBG+'/l?n='+(dn++)+'&m='+encodeURIComponent(String(s).slice(0,300));}catch(e){}}
 var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=false,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
 function msg(t){document.getElementById('m').textContent=t;}
 function log(t){L.push(t);if(L.length>10)L.shift();msg(L.join(String.fromCharCode(10)));}
@@ -12,6 +15,7 @@ try{['MediaPlayPause','MediaPlay','MediaPause','Exit'].forEach(function(n){try{t
 function quit(){try{if(app)app.close();}catch(e){}setTimeout(function(){try{tizen.application.getCurrentApplication().exit();}catch(e){}},150);}
 function fail(t){log(t+' (OK - retry, Back - exit)');try{if(app)app.close();}catch(x){}app=null;}
 function load(url,push){
+ dbg('load '+url+' push='+push+' busy='+busy+' stack='+stack.length);
  if(busy)return;busy=true;lastLoad=Date.now();lastUrl=url;pending=null;
  if(push!==false&&stack[stack.length-1]!==url)stack.push(url);
  var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;
@@ -24,11 +28,11 @@ function load(url,push){
    var m=/<head[^>]*>/i.exec(html);
    if(m)html=html.slice(0,m.index+m[0].length)+inj+html.slice(m.index+m[0].length);else html=inj+html;
    app.document.open();app.document.write(html);app.document.close();busy=false;
-  }catch(e){busy=false;open1(url);}
+  }catch(e){dbg('write failed '+e);busy=false;open1(url);}
  };
  x.send();
 }
-function open1(url){try{if(app)app.close();}catch(e){}
+function open1(url){dbg('open1 '+url);try{if(app)app.close();}catch(e){}
  try{app=window.open('about:blank','app','scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
  if(!app){log('E window blocked');return;}
  try{app.document.write('<html><body style="background:#0b0d17"></body></html>');app.document.close();}catch(e){}
@@ -36,6 +40,7 @@ function open1(url){try{if(app)app.close();}catch(e){}
 var navAt=0,navUrl=null;
 function isGame(url){return /^https?:\/\/[^\/]+\/play(\?|$)/.test(url);}
 function go(url){
+ dbg('go '+url+' denied='+denied);
  var now=Date.now();if(url===navUrl&&now-navAt<2000)return;navUrl=url;navAt=now;
  lastUrl=url;
  // Игра загружается только настоящим переходом: записанная через document.write страница /play
@@ -53,14 +58,16 @@ setInterval(function(){
   var d=app.document;
   if(d&&d.documentElement&&String(app.location.href).indexOf('http')===0){
    var s=d.createElement('script');s.textContent=code;d.documentElement.appendChild(s);
-   if(app.__tv){directOK=true;pending=null;}
+   if(app.__tv){directOK=true;pending=null;dbg('injected into '+app.location.href);}
   }
  }catch(e){
-  if(pending){if(Date.now()-t0>2500){denied=true;var u=pending;pending=null;open1(u);}}
+  if(pending){if(Date.now()-t0>2500){dbg('direct denied '+e);denied=true;var u=pending;pending=null;open1(u);}}
   else if(Date.now()-lastLoad>5000){open1(lastUrl);}
  }
 },60);
 window.addEventListener('message',function(ev){var a=ev.data&&ev.data.action;
+ if(a==='log'){dbg('child: '+ev.data.msg);return;}
+ dbg('msg '+a+' '+(ev.data&&ev.data.url||'')+' stack='+stack.join(' > '));
  if(a==='exit')quit();
  else if(a==='nav'&&ev.data.url)go(String(ev.data.url));
  else if(a==='back'){if(stack.length>1){stack.pop();load(stack[stack.length-1],false);}else quit();}
