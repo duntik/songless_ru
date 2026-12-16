@@ -14,11 +14,12 @@ function lenLike(o){return o.length>1&&o.length<7&&o.charAt(o.length-1)==='с'&&
 function after(a,b){return !!(a.compareDocumentPosition(b)&4);}
 function find(){
  if(location.pathname.indexOf('/play')!==0)return null;
+ if(location.search.indexOf('light=1')>=0)return null;
  var S={};
  var bs=[].slice.call(document.querySelectorAll('button')).filter(function(b){return !b.closest('#tvg')&&vis(b);});
  S.tabs=bs.filter(function(b){var t=txt(b);return t.length>0&&t.length<3&&dig(t)&&b.getBoundingClientRect().width>50;});
  var inp=document.querySelector('input[type=text]');S.inp=vis(inp)?inp:null;
- var last=S.tabs.length?S.tabs[S.tabs.length-1]:null;if(!last){var lk=bs.filter(function(b){return (b.getAttribute('aria-label')||String()).indexOf('плейлист')>=0;});last=lk[lk.length-1]||null;}if(!last)return null;
+ var last=S.tabs.length?S.tabs[S.tabs.length-1]:null;if(!last){var lk=bs.filter(function(b){return (b.getAttribute('aria-label')||String()).indexOf('плейлист')>=0;});last=lk[lk.length-1]||null;}if(!last){var sp0=document.querySelectorAll('span');for(var z0=0;z0<sp0.length;z0++){if(own(sp0[z0])==='Трек'&&!sp0[z0].closest('#tvg')){last=sp0[z0];break;}}}if(!last)return null;
  var aft=bs.filter(function(b){return S.tabs.indexOf(b)<0&&after(last,b)&&!(S.inp&&S.inp.parentElement.contains(b));});
  if(S.inp){
   var ir=S.inp.getBoundingClientRect(),icy=ir.top+ir.height/2;

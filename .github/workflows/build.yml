@@ -20,7 +20,7 @@ jobs:
           node-version: 20
       - name: Проверка синтаксиса
         run: |
-          for f in src/tv.js src/game.js src/menu.js; do node --check "$f"; done
+          for f in src/*.js; do node --check "$f"; done
       - name: Сборка
         run: python3 build.py
       - uses: actions/upload-artifact@v4

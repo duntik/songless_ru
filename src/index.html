@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Songless</title>
-<style>html,body{margin:0;background:#0b0b0f;color:#9aa;font:26px sans-serif}#m{position:absolute;left:40px;right:40px;top:40%;text-align:center;white-space:pre-wrap}</style>
-</head><body><div id="m">Songless</div>
+<style>html,body{margin:0;background:#0b0d17;color:#d7f205;font:italic 900 64px Arial,sans-serif;letter-spacing:2px}#m{position:absolute;left:40px;right:40px;top:0;height:1080px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap}</style>
+</head><body><div id="m">СОНГЛЕСС</div>
 <script type="text/plain" id="tvjs">/*__TVJS__*/</script>
 <script>
 var URL0='https://songless.ru/';
-var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=false,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
+var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=true,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
 function msg(t){document.getElementById('m').textContent=t;}
 function log(t){L.push(t);if(L.length>10)L.shift();msg(L.join(String.fromCharCode(10)));}
 try{['MediaPlayPause','MediaPlay','MediaPause','Exit'].forEach(function(n){try{tizen.tvinputdevice.registerKey(n);}catch(e){}});}catch(e){}
@@ -31,7 +31,7 @@ function load(url,push){
 function open1(url){try{if(app)app.close();}catch(e){}
  try{app=window.open('about:blank','app','scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
  if(!app){log('E window blocked');return;}
- try{app.document.write('<html><body style="background:#000"></body></html>');app.document.close();}catch(e){}
+ try{app.document.write('<html><body style="background:#0b0d17"></body></html>');app.document.close();}catch(e){}
  busy=false;load(url||URL0);}
 var navAt=0,navUrl=null;
 function go(url){
