@@ -46,7 +46,7 @@
       var yt = false;
       R.btns.forEach(function (x, i) {
         var label = U.txt(x) || x.getAttribute('aria-label') || '', up = label.toUpperCase();
-        if (up.indexOf('РЕКЛАМА') === 0) return;
+        if (up.indexOf('РЕКЛАМА') === 0 || up.indexOf('СКОПИРОВАТЬ') === 0) return; // на телевизоре бесполезны
         if (up.indexOf('ПОСЛУШАТЬ') === 0) {
           if (!yt && R.title) { yt = true; b.push({ label: '▶ Слушать на YouTube', run: function () { T.youtube((st.R.artist + ' ' + st.R.title).trim()); } }); }
           return;
