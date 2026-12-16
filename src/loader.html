@@ -83,22 +83,35 @@ setInterval(function(){
   else if(Date.now()-lastLoad>5000){open1(lastUrl);}
  }
 },60);
-// Трек на YouTube: ищем первое видео по запросу и открываем телевизионный интерфейс YouTube в отдельном окне.
-// В окно добавляется обработчик: «Назад» закрывает его и возвращает в игру.
+// Трек на YouTube. В отдельном окне открывается телевизионный интерфейс YouTube с поиском по запросу.
+// Страница собирается так же, как в приложении YouTube Dummy: HTML youtube.com/tv скачивается и записывается
+// в пустое окно вместе со скриптом TizenTube (он убирает рекламу). «Назад» закрывает окно и возвращает в игру.
 var yt=null,WIN='scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no';
-function youtube(q){dbg('yt search '+q);
- var x=new XMLHttpRequest();x.open('GET','https://www.youtube.com/results?search_query='+encodeURIComponent(q),true);x.timeout=12000;
- var done=function(id){var u=id?'https://www.youtube.com/tv#/watch?v='+id:'https://www.youtube.com/tv#/search?q='+encodeURIComponent(q);dbg('yt open '+u);
-  try{if(yt&&!yt.closed)yt.close();}catch(e){}
-  try{yt=window.open(u,'yt',WIN);}catch(e){yt=null;dbg('yt open failed '+e);}};
- x.onload=function(){var m=/"videoId":"([A-Za-z0-9_-]{11})"/.exec(x.responseText);done(m?m[1]:null);};
- x.onerror=function(){done(null);};x.ontimeout=function(){done(null);};x.send();}
-var YTBACK='if(!window.__tvBack){window.__tvBack=1;window.addEventListener("keydown",function(e){if(e.keyCode===10009||e.keyCode===27){e.preventDefault();e.stopImmediatePropagation();try{window.opener.postMessage({action:"ytclose"},"*");}catch(x){}window.close();}},true);}';
-setInterval(function(){if(!yt)return;
- try{if(yt.closed){yt=null;dbg('yt closed');return;}
-  var d=yt.document;if(d&&d.documentElement&&!yt.__tvBack&&String(yt.location.href).indexOf('http')===0){var s=d.createElement('script');s.textContent=YTBACK;d.documentElement.appendChild(s);dbg('yt back handler '+(yt.__tvBack?'ok':'not set'));}
- }catch(e){if(!yt.__err){try{yt.__err=1;}catch(x){}dbg('yt access '+e);}}
-},250);
+var TIZENTUBE='https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.min.js';
+var YTBACK='window.addEventListener("keydown",function(e){if(e.keyCode===10009||e.keyCode===27||e.keyCode===10182){e.preventDefault();e.stopImmediatePropagation();try{window.opener.postMessage({action:"ytclose"},"*");}catch(x){}window.close();}},true);';
+function youtube(q){
+ var hash='/search?q='+encodeURIComponent(q),plain='https://www.youtube.com/tv#'+hash;
+ dbg('yt '+q);
+ try{if(yt&&!yt.closed)yt.close();}catch(e){}
+ try{yt=window.open('about:blank','yt',WIN);}catch(e){yt=null;}
+ if(!yt){dbg('yt window blocked');return;}
+ try{yt.document.write('<html><body style="background:#0b0d17"></body></html>');yt.document.close();}catch(e){}
+ // Запасной путь: обычный YouTube без TizenTube (с рекламой), если собрать страницу не удалось.
+ var direct=function(why){dbg('yt direct: '+why);try{yt.location.href=plain;}catch(e){}};
+ var x=new XMLHttpRequest();x.open('GET','https://www.youtube.com/tv',true);x.timeout=15000;
+ x.onerror=function(){direct('network');};x.ontimeout=function(){direct('timeout');};
+ x.onload=function(){
+  try{
+   var doc=new DOMParser().parseFromString(x.responseText,'text/html');
+   var s=doc.createElement('script');s.textContent='history.replaceState({},"","'+plain+'");'+YTBACK;doc.head.appendChild(s);
+   var m=doc.createElement('script');m.type='module';m.textContent='import("'+TIZENTUBE+'")';doc.head.appendChild(m);
+   yt.document.open();yt.document.write('<!DOCTYPE html>'+doc.documentElement.outerHTML);yt.document.close();
+   dbg('yt written');
+  }catch(e){direct(String(e));}
+ };
+ x.send();
+}
+setInterval(function(){if(!yt)return;try{if(yt.closed){yt=null;dbg('yt closed');}}catch(e){}},500);
 window.addEventListener('message',function(ev){var a=ev.data&&ev.data.action;
  if(a==='log'){dbg('child: '+ev.data.msg);return;}
  dbg('msg '+a+' '+(ev.data&&ev.data.url||'')+' stack='+stack.join(' > '));
