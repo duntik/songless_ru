@@ -5,7 +5,7 @@
 <script type="text/plain" id="tvjs">/*__TVJS__*/</script>
 <script>
 var URL0='https://songless.ru/';
-var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=true,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
+var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=false,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
 function msg(t){document.getElementById('m').textContent=t;}
 function log(t){L.push(t);if(L.length>10)L.shift();msg(L.join(String.fromCharCode(10)));}
 try{['MediaPlayPause','MediaPlay','MediaPause','Exit'].forEach(function(n){try{tizen.tvinputdevice.registerKey(n);}catch(e){}});}catch(e){}
@@ -34,10 +34,13 @@ function open1(url){try{if(app)app.close();}catch(e){}
  try{app.document.write('<html><body style="background:#0b0d17"></body></html>');app.document.close();}catch(e){}
  busy=false;load(url||URL0);}
 var navAt=0,navUrl=null;
+function isGame(url){return /^https?:\/\/[^\/]+\/play(\?|$)/.test(url);}
 function go(url){
  var now=Date.now();if(url===navUrl&&now-navAt<2000)return;navUrl=url;navAt=now;
  lastUrl=url;
- if(denied){load(url);return;}
+ // Игра загружается только настоящим переходом: записанная через document.write страница /play
+ // зависает на «Готовим раунд». Остальные страницы пишем сами — так наш код попадает на страницу раньше её содержимого.
+ if(denied||!isGame(url)){load(url);return;}
  if(stack[stack.length-1]!==url)stack.push(url);
  pending=url;t0=Date.now();
  try{app.__tvPass=true;app.location.href=url;}catch(e){pending=null;stack.pop();load(url);}
@@ -48,7 +51,7 @@ setInterval(function(){
   if(app.closed){quit();return;}
   if(app.__tv){pending=null;return;}
   var d=app.document;
-  if(d&&d.documentElement&&d.readyState!=='loading'&&String(app.location.href).indexOf('http')===0){
+  if(d&&d.documentElement&&String(app.location.href).indexOf('http')===0){
    var s=d.createElement('script');s.textContent=code;d.documentElement.appendChild(s);
    if(app.__tv){directOK=true;pending=null;}
   }
@@ -56,7 +59,7 @@ setInterval(function(){
   if(pending){if(Date.now()-t0>2500){denied=true;var u=pending;pending=null;open1(u);}}
   else if(Date.now()-lastLoad>5000){open1(lastUrl);}
  }
-},300);
+},60);
 window.addEventListener('message',function(ev){var a=ev.data&&ev.data.action;
  if(a==='exit')quit();
  else if(a==='nav'&&ev.data.url)go(String(ev.data.url));
