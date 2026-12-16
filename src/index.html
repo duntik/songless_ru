@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Songless</title>
+<style>html,body{margin:0;background:#0b0b0f;color:#9aa;font:26px sans-serif}#m{position:absolute;left:40px;right:40px;top:40%;text-align:center;white-space:pre-wrap}</style>
+</head><body><div id="m">Songless</div>
+<script type="text/plain" id="tvjs">/*__TVJS__*/</script>
+<script>
+var URL0='https://songless.ru/';
+var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=false,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
+function msg(t){document.getElementById('m').textContent=t;}
+function log(t){L.push(t);if(L.length>10)L.shift();msg(L.join(String.fromCharCode(10)));}
+try{['MediaPlayPause','MediaPlay','MediaPause','Exit'].forEach(function(n){try{tizen.tvinputdevice.registerKey(n);}catch(e){}});}catch(e){}
+function quit(){try{if(app)app.close();}catch(e){}setTimeout(function(){try{tizen.application.getCurrentApplication().exit();}catch(e){}},150);}
+function fail(t){log(t+' (OK - retry, Back - exit)');try{if(app)app.close();}catch(x){}app=null;}
+function load(url,push){
+ if(busy)return;busy=true;lastLoad=Date.now();lastUrl=url;pending=null;
+ if(push!==false&&stack[stack.length-1]!==url)stack.push(url);
+ var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;
+ x.onerror=function(){busy=false;fail('E network');};
+ x.ontimeout=function(){busy=false;fail('E timeout');};
+ x.onload=function(){
+  var html=x.responseText;
+  try{
+   var inj='<script>window.__tvWritten=true;try{history.replaceState({},String(),'+JSON.stringify(url)+');}catch(e){window.__rsErr=String(e);}</scr'+'ipt><script>'+code+'</scr'+'ipt>';
+   var m=/<head[^>]*>/i.exec(html);
+   if(m)html=html.slice(0,m.index+m[0].length)+inj+html.slice(m.index+m[0].length);else html=inj+html;
+   app.document.open();app.document.write(html);app.document.close();busy=false;
+  }catch(e){busy=false;open1(url);}
+ };
+ x.send();
+}
+function open1(url){try{if(app)app.close();}catch(e){}
+ try{app=window.open('about:blank','app','scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
+ if(!app){log('E window blocked');return;}
+ try{app.document.write('<html><body style="background:#000"></body></html>');app.document.close();}catch(e){}
+ busy=false;load(url||URL0);}
+var navAt=0,navUrl=null;
+function go(url){
+ var now=Date.now();if(url===navUrl&&now-navAt<2000)return;navUrl=url;navAt=now;
+ lastUrl=url;
+ if(denied){load(url);return;}
+ if(stack[stack.length-1]!==url)stack.push(url);
+ pending=url;t0=Date.now();
+ try{app.__tvPass=true;app.location.href=url;}catch(e){pending=null;stack.pop();load(url);}
+}
+setInterval(function(){
+ if(!app||busy)return;
+ try{
+  if(app.closed){quit();return;}
+  if(app.__tv){pending=null;return;}
+  var d=app.document;
+  if(d&&d.documentElement&&d.readyState!=='loading'&&String(app.location.href).indexOf('http')===0){
+   var s=d.createElement('script');s.textContent=code;d.documentElement.appendChild(s);
+   if(app.__tv){directOK=true;pending=null;}
+  }
+ }catch(e){
+  if(pending){if(Date.now()-t0>2500){denied=true;var u=pending;pending=null;open1(u);}}
+  else if(Date.now()-lastLoad>5000){open1(lastUrl);}
+ }
+},300);
+window.addEventListener('message',function(ev){var a=ev.data&&ev.data.action;
+ if(a==='exit')quit();
+ else if(a==='nav'&&ev.data.url)go(String(ev.data.url));
+ else if(a==='back'){if(stack.length>1){stack.pop();load(stack[stack.length-1],false);}else quit();}
+});
+document.addEventListener('keydown',function(ev){if(ev.keyCode===10009||ev.keyCode===10182)quit();if(ev.keyCode===13){L=[];msg('Songless');open1(lastUrl);}});
+window.onclick=function(){if(!app)open1(URL0);};
+setTimeout(function(){document.body.click();},50);
+</script></body></html>
