@@ -58,6 +58,7 @@
     try {
       navigation.addEventListener('navigate', function (e) {
         try {
+          T.log('navigate ' + e.destination.url + ' same=' + e.destination.sameDocument + ' type=' + e.navigationType);
           if (window.__tvPass || e.hashChange || e.downloadRequest || e.destination.sameDocument || !e.cancelable) return;
           e.preventDefault(); post({ action: 'nav', url: e.destination.url });
         } catch (x) {}
@@ -96,6 +97,7 @@
   // ---------- кнопки ----------
   function onKey(ev) {
     var s = T.active();
+    T.log('key ' + ev.keyCode + ' screen=' + (s ? s.name : '-') + ' ae=' + (document.activeElement ? document.activeElement.tagName : '-') + ' rs=' + document.readyState + ' focus=' + document.hasFocus());
     if (!s) { T.spatial.key(ev); return; }
     if (!s.ime && ev.keyCode === K.EXIT) { T.stop(ev); T.exit(); return; }
     s.key(ev);
@@ -118,6 +120,8 @@
     var st = document.createElement('style'); st.id = 'tv-css'; st.textContent = T.cssText || ''; document.documentElement.appendChild(st);
     showSplash();
     T.log('start ' + location.href + ' opener=' + !!window.opener + ' written=' + !!window.__tvWritten);
+    ['focus', 'blur', 'load', 'pagehide'].forEach(function (n) { window.addEventListener(n, function () { T.log('window ' + n); }); });
+    document.addEventListener('focusin', function (e) { T.log('focusin ' + e.target.tagName + ' ro=' + e.target.readOnly); }, true);
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('keyup', eat, true);
     window.addEventListener('keypress', eat, true);
