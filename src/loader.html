@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Songless</title>
+<style>html,body{margin:0;background:#0b0d17;color:#d7f205;font:italic 900 64px Arial,sans-serif;letter-spacing:2px}#m{position:absolute;left:40px;right:40px;top:0;height:1080px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-wrap}</style>
+</head><body><div id="m">СОНГЛЕСС</div>
+<script type="text/plain" id="tvjs">/*__TVJS__*/</script>
+<script>
+var URL0='https://songless.ru/';
+// Отладка: сборка с --debug <адрес> шлёт сюда журнал (python3 -m http.server на компьютере в той же сети).
+var DBG='/*__DBG__*/';var dn=0;
+function dbg(s){if(DBG.indexOf('http')!==0)return;try{new Image().src=DBG+'/l?n='+(dn++)+'&m='+encodeURIComponent(String(s).slice(0,300));}catch(e){}}
+var app=null,busy=false,lastLoad=0,L=[],stack=[],pending=null,t0=0,denied=false,directOK=false,lastUrl=URL0,code=document.getElementById('tvjs').textContent;
+function msg(t){document.getElementById('m').textContent=t;}
+function log(t){L.push(t);if(L.length>10)L.shift();msg(L.join(String.fromCharCode(10)));}
+try{['MediaPlayPause','MediaPlay','MediaPause','Exit'].forEach(function(n){try{tizen.tvinputdevice.registerKey(n);}catch(e){}});}catch(e){}
+function quit(){try{if(app)app.close();}catch(e){}setTimeout(function(){try{tizen.application.getCurrentApplication().exit();}catch(e){}},150);}
+function fail(t){log(t+' (OK - retry, Back - exit)');try{if(app)app.close();}catch(x){}app=null;}
+function load(url,push){
+ dbg('load '+url+' push='+push+' busy='+busy+' stack='+stack.length);
+ if(busy)return;busy=true;lastLoad=Date.now();lastUrl=url;pending=null;
+ if(push!==false&&stack[stack.length-1]!==url)stack.push(url);
+ var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;
+ x.onerror=function(){busy=false;fail('E network');};
+ x.ontimeout=function(){busy=false;fail('E timeout');};
+ x.onload=function(){
+  var html=x.responseText;
+  try{
+   var inj='<script>window.__tvWritten=true;try{history.replaceState({},String(),'+JSON.stringify(url)+');}catch(e){window.__rsErr=String(e);}</scr'+'ipt><script>'+code+'</scr'+'ipt>';
+   var m=/<head[^>]*>/i.exec(html);
+   if(m)html=html.slice(0,m.index+m[0].length)+inj+html.slice(m.index+m[0].length);else html=inj+html;
+  }catch(e){dbg('inject failed '+e);}
+  put(url,html,Date.now(),false);
+ };
+ x.send();
+}
+// Записать страницу в дочернее окно. Если там сейчас настоящая страница сайта (после игры), писать в неё нельзя:
+// сначала уводим окно на about:blank и ждём, пока оно станет «нашим».
+function put(url,html,t,blanked){
+ try{app.document.open();app.document.write(html);app.document.close();busy=false;lastLoad=Date.now();return;}catch(e){if(!blanked)dbg('write failed '+e);}
+ if(!blanked){try{app.__tvPass=true;}catch(e){}try{app.location.replace('about:blank');}catch(e){dbg('blank failed '+e);}}
+ if(Date.now()-t>3000){fresh(url,html);return;}
+ setTimeout(function(){var ok=false;try{ok=String(app.location.href)==='about:blank';}catch(e){}
+  if(ok)put(url,html,t,true);else if(Date.now()-t>3000)fresh(url,html);else put(url,html,t,true);},80);
+}
+// Крайний случай: новое окно под другим именем, старое закрываем уже после записи.
+var wn=0;
+function fresh(url,html){dbg('fresh window for '+url);var old=app;
+ try{app=window.open('about:blank','app'+(++wn),'scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
+ if(!app){busy=false;app=old;fail('E window blocked');return;}
+ try{app.document.open();app.document.write(html);app.document.close();}catch(e){dbg('fresh write failed '+e);}
+ busy=false;lastLoad=Date.now();
+ setTimeout(function(){try{if(old&&old!==app)old.close();}catch(e){}},300);
+}
+function open1(url){dbg('open1 '+url);try{if(app)app.close();}catch(e){}
+ try{app=window.open('about:blank','app','scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no');}catch(e){app=null;}
+ if(!app){log('E window blocked');return;}
+ try{app.document.write('<html><body style="background:#0b0d17"></body></html>');app.document.close();}catch(e){}
+ busy=false;load(url||URL0);}
+var navAt=0,navUrl=null;
+function isGame(url){return /^https?:\/\/[^\/]+\/play(\?|$)/.test(url);}
+function go(url){
+ dbg('go '+url+' denied='+denied);
+ var now=Date.now();if(url===navUrl&&now-navAt<2000)return;navUrl=url;navAt=now;
+ lastUrl=url;
+ // Игра загружается только настоящим переходом: записанная через document.write страница /play
+ // зависает на «Готовим раунд». Остальные страницы пишем сами — так наш код попадает на страницу раньше её содержимого.
+ if(denied||!isGame(url)){load(url);return;}
+ if(stack[stack.length-1]!==url)stack.push(url);
+ pending=url;t0=Date.now();
+ try{app.__tvPass=true;app.location.href=url;}catch(e){pending=null;stack.pop();load(url);}
+}
+setInterval(function(){
+ if(!app||busy)return;
+ try{
+  if(app.closed){quit();return;}
+  if(app.__tv){pending=null;return;}
+  var d=app.document;
+  if(d&&d.documentElement&&String(app.location.href).indexOf('http')===0){
+   var s=d.createElement('script');s.textContent=code;d.documentElement.appendChild(s);
+   if(app.__tv){directOK=true;pending=null;dbg('injected into '+app.location.href);}
+  }
+ }catch(e){
+  if(pending){if(Date.now()-t0>2500){dbg('direct denied '+e);denied=true;var u=pending;pending=null;open1(u);}}
+  else if(Date.now()-lastLoad>5000){open1(lastUrl);}
+ }
+},60);
+window.addEventListener('message',function(ev){var a=ev.data&&ev.data.action;
+ if(a==='log'){dbg('child: '+ev.data.msg);return;}
+ dbg('msg '+a+' '+(ev.data&&ev.data.url||'')+' stack='+stack.join(' > '));
+ if(a==='exit')quit();
+ else if(a==='nav'&&ev.data.url)go(String(ev.data.url));
+ else if(a==='back'){if(stack.length>1){stack.pop();load(stack[stack.length-1],false);}else quit();}
+});
+document.addEventListener('keydown',function(ev){if(ev.keyCode===10009||ev.keyCode===10182)quit();if(ev.keyCode===13){L=[];msg('Songless');open1(lastUrl);}});
+window.onclick=function(){if(!app)open1(URL0);};
+setTimeout(function(){document.body.click();},50);
+</script></body></html>

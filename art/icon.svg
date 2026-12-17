@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a2040"/>
+      <stop offset="1" stop-color="#0b0d17"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- эквалайзер -->
+  <g fill="#2b3360">
+    <rect x="56" y="300" width="34" height="120" rx="17"/>
+    <rect x="106" y="236" width="34" height="184" rx="17"/>
+    <rect x="372" y="268" width="34" height="152" rx="17"/>
+    <rect x="422" y="324" width="34" height="96" rx="17"/>
+  </g>
+  <!-- кнопка «играть» -->
+  <path d="M176 118 Q176 86 204 102 L396 228 Q420 244 396 260 L204 386 Q176 402 176 370 Z" fill="#d7f205"/>
+  <!-- знак вопроса: угадай трек -->
+  <g fill="none" stroke="#0b0d17" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M226 206 Q226 168 262 168 Q298 168 298 202 Q298 226 262 244 L262 268"/>
+  </g>
+  <circle cx="262" cy="312" r="16" fill="#0b0d17"/>
+</svg>
