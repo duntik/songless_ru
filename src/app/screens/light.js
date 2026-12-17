@@ -3,7 +3,7 @@
   var T = window.__tv, U = T.u, K = T.K, site = T.site, el = U.el;
 
   // zone: bar (кнопка внизу) | rows (варианты)
-  var st = { R: null, kind: null, zone: 'bar', row: 0, btn: 1, sig: null };
+  var st = { R: null, kind: null, zone: 'bar', row: 0, sig: null };
   var root = null;
 
   var S = T.screen({ name: 'light', every: 200, tick: tick, key: key });
@@ -11,7 +11,7 @@
   function render() {
     var R = st.R;
     // Перерисовываем только когда что-то изменилось: таймер тикает раз в секунду, а опрос идёт чаще.
-    var sig = JSON.stringify([R.kind, R.sec, R.pts, R.track, R.mode, R.score, R.nextText, st.zone, st.row, st.btn, R.rows.map(function (r) { return [r.t, r.a, r.on, r.mark]; })]);
+    var sig = JSON.stringify([R.kind, R.sec, R.pts, R.track, R.mode, R.score, R.nextText, st.zone, st.row, R.rows.map(function (r) { return [r.t, r.a, r.on, r.mark]; })]);
     if (sig === st.sig) return; st.sig = sig;
     root.textContent = '';
     var hd = el('div', 'hd'), lg = el('div', 'lg', 'СОНГЛЕСС');
@@ -41,17 +41,11 @@
     bd.appendChild(pn); root.appendChild(bd);
 
     var br = el('div', 'br');
-    if (R.kind === 'guess') br.appendChild(el('div', 'bt f0' + (st.zone === 'bar' ? ' f' : ''), '▶  Слушать'));
-    else {
-      if (answer()) br.appendChild(el('div', 'bt' + (st.btn === 0 ? ' f' : ''), '▶  Слушать на YouTube'));
-      br.appendChild(el('div', 'bt' + (st.btn === 1 || !answer() ? ' f' : ''), R.nextText || 'Дальше'));
-    }
+    br.appendChild(el('div', 'bt' + (st.zone === 'bar' ? ' f' : ''), R.kind === 'guess' ? '▶  Слушать' : R.nextText || 'Дальше'));
     root.appendChild(br);
     root.appendChild(el('div', 'ft', 'Стрелки — выбор  ·  OK — нажать  ·  1–4 — быстрый ответ  ·  Назад — выход'));
   }
 
-  // Верный вариант после ответа — его и предлагаем послушать целиком.
-  function answer() { var R = st.R; if (!R) return null; for (var i = 0; i < R.rows.length; i++) { if (R.rows[i].mark > 0) return R.rows[i]; } return null; }
   function listen() { var R = st.R; if (!R || !R.play) return; T.fire(R.play); st.zone = 'rows'; if (st.row >= R.rows.length) st.row = 0; }
   // Варианты неактивны, пока отрывок не запущен: первое нажатие запускает его.
   function pick(i) { var R = st.R, r = R && R.rows[i]; if (!r || R.kind !== 'guess') return; st.row = i; if (r.on) T.fire(r.e); else listen(); }
@@ -62,7 +56,7 @@
     if (!document.body) return;
     if (!root) root = T.ui.root('tv-light', 'tvl');
     if (!S.act) { S.act = true; root.style.display = 'block'; st.zone = 'bar'; st.row = 0; }
-    if (R.kind !== st.kind) { st.kind = R.kind; st.zone = 'bar'; st.row = 0; st.btn = 1; }
+    if (R.kind !== st.kind) { st.kind = R.kind; st.zone = 'bar'; st.row = 0; }
     st.R = R; render();
   }
 
@@ -73,12 +67,7 @@
     var digit = k >= 49 && k <= 52 ? k - 49 : k >= 97 && k <= 100 ? k - 97 : -1;
     if (!K.isNav(k) && !K.isPlay(k) && digit < 0) return;
     T.stop(ev);
-    if (R.kind === 'result') {
-      var a = answer();
-      if (k === K.LEFT || k === K.RIGHT) { if (a) st.btn = 1 - st.btn; render(); }
-      else if (k === K.OK) { if (a && st.btn === 0) T.youtube((a.a + ' ' + a.t).trim()); else if (R.next) T.fire(R.next); }
-      return;
-    }
+    if (R.kind === 'result') { if (k === K.OK && R.next) T.fire(R.next); return; }
     if (digit >= 0) pick(digit);
     else if (K.isPlay(k)) listen();
     else if (st.zone === 'bar') { if (k === K.OK) listen(); else if (k === K.UP) { st.zone = 'rows'; st.row = R.rows.length - 1; } }
