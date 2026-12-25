@@ -1,0 +1,205 @@
+/* Игровой экран «Лайт». */
+.tvl {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 2147483000;
+  background: var(--bg);
+  color: #fff;
+  font-family: inherit;
+  overflow: hidden;
+  text-align: left;
+  padding: 40px 70px;
+}
+.tvl * {
+  box-sizing: border-box;
+}
+.tvl .hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+}
+.tvl .lg {
+  font-size: 44px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--accent);
+}
+.tvl .lg i {
+  font-size: 22px;
+  color: var(--dim);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-left: 22px;
+}
+.tvl .sc {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--dim);
+}
+.tvl .sc b {
+  color: var(--accent);
+  font-size: 40px;
+  margin-left: 14px;
+}
+.tvl .bd {
+  display: flex;
+  gap: 30px;
+  margin-top: 26px;
+}
+.tvl .ls {
+  width: 1240px;
+}
+.tvl .rw {
+  height: 170px;
+  border-radius: 30px;
+  background: var(--panel);
+  border: 5px solid transparent;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 34px;
+}
+.tvl .nm {
+  width: 76px;
+  height: 76px;
+  border-radius: 38px;
+  background: var(--panel2);
+  font-size: 36px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-right: 30px;
+  color: #c9cee6;
+}
+.tvl .tx {
+  min-width: 0;
+  flex: 1;
+}
+.tvl .tt {
+  font-size: 38px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tvl .ar {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--dim);
+  margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tvl .rw.f {
+  border-color: var(--accent);
+  background: #20263f;
+}
+.tvl .rw.f .nm {
+  background: var(--accent);
+  color: #000;
+}
+.tvl .rw.off {
+  opacity: .55;
+}
+.tvl .rw.ok {
+  border-color: #7ddc1f;
+  background: #1d3413;
+}
+.tvl .rw.ok .nm {
+  background: #7ddc1f;
+  color: #000;
+}
+.tvl .rw.no {
+  border-color: #ff4444;
+  background: #3a1620;
+}
+.tvl .rw.no .nm {
+  background: #ff4444;
+  color: #000;
+}
+.tvl .rw.dim {
+  opacity: .4;
+}
+.tvl .pn {
+  flex: 1;
+  border-radius: 30px;
+  background: var(--panel);
+  height: 740px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-align: center;
+}
+.tvl .tm {
+  font-size: 200px;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 200px;
+}
+.tvl .cp {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.tvl .pt {
+  font-size: 40px;
+  font-weight: 900;
+  margin-top: 44px;
+}
+.tvl .tp {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--dim);
+  margin-top: 30px;
+  line-height: 30px;
+}
+.tvl .br {
+  position: absolute;
+  left: 70px;
+  right: 70px;
+  bottom: 64px;
+  display: flex;
+  gap: 20px;
+}
+.tvl .bt {
+  flex: 1;
+  height: 84px;
+  border-radius: 42px;
+  background: var(--panel2);
+  border: 5px solid transparent;
+  font-size: 30px;
+  font-weight: 900;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tvl .bt.f {
+  background: var(--accent);
+  color: #000;
+}
+.tvl .ft {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  font-size: 18px;
+  color: #6f7699;
+  font-weight: 600;
+}

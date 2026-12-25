@@ -1,5 +1,7 @@
 dist/
-src/icon.png
 __pycache__/
 *.pyc
 .DS_Store
+tv-cs/build/
+bin/
+obj/

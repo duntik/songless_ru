@@ -1,0 +1,61 @@
+# Builds the C# version (tv-cs/) into tv-cs/dist/songless.tpk and commits it with the build log.
+# Runs the tests that need no TV first: JS syntax, the shell's C# logic, App.cs against stand-in Tizen types.
+name: tv-cs-build
+
+on:
+  push:
+    branches: [dev, main]
+    paths: ["tv-cs/src/**", "tv-cs/web/**", "tv-cs/test/**", "tv-cs/build.py", "src/icon.png", ".github/workflows/tv-cs-build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tv-cs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tpk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: JS syntax
+        run: for f in tv-cs/web/app/*.js tv-cs/web/app/screens/*.js; do node --check "$f"; done
+      - name: Project
+        run: python3 tv-cs/build.py
+      - name: Tests without a TV
+        run: |
+          python3 tv-cs/test/mock_site.py 9101 &
+          sleep 1
+          dotnet run --project tv-cs/test/ShellTest.csproj -c Release -- unit http://127.0.0.1:9101
+          dotnet run --project tv-cs/test/stub/StubCheck.csproj -c Release -- "$PWD/tv-cs/build/res"
+      - name: Build the .tpk
+        run: |
+          mkdir -p tv-cs/dist
+          set -o pipefail
+          dotnet build tv-cs/build/Songless.csproj -c Release 2>&1 | tee tv-cs/dist/build.log | tail -15
+          TPK=$(find tv-cs/build/bin/Release -name '*.tpk' | head -n1)
+          if [ -z "$TPK" ]; then echo "::error::no .tpk"; exit 1; fi
+          cp "$TPK" tv-cs/dist/songless.tpk
+          ls -la tv-cs/dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: songless-tpk
+          path: tv-cs/dist/
+          if-no-files-found: ignore
+      - name: Commit the package
+        if: always()
+        run: |
+          git config user.name duntik
+          git config user.email duntiknews@yandex.ru
+          [ -f tv-cs/dist/build.log ] || exit 0
+          git add -f tv-cs/dist/build.log
+          [ -f tv-cs/dist/songless.tpk ] && git add -f tv-cs/dist/songless.tpk
+          git commit -m "tv-cs: сборка songless.tpk [skip ci]" || exit 0
+          git pull --rebase -q origin "$GITHUB_REF_NAME"
+          git push origin HEAD:"$GITHUB_REF_NAME"
