@@ -1,0 +1,47 @@
+/* Общее: палитра, заставка, рамка фокуса запасного режима. */
+:root {
+  --bg: #0b0d17;
+  --panel: #171b2e;
+  --panel2: #232842;
+  --accent: #d7f205;
+  --dim: #8f96b8;
+}
+.tv-splash {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 2147482900;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: italic 900 64px Arial, sans-serif;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.tv-ring {
+  position: fixed;
+  z-index: 2147483646;
+  pointer-events: none;
+  display: none;
+  border: 4px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .75);
+  transition: left .09s, top .09s, width .09s, height .09s;
+}
+.tv-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  background: rgba(0, 0, 0, .82);
+  color: #fff;
+  font: 600 17px sans-serif;
+  padding: 10px 22px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}

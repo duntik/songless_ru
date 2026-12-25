@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the whole shell, App.cs included, against stand-in Tizen types (TizenStubs.cs).
+       Catches mistakes in our C#; it cannot prove the real Tizen API (the GitHub build does). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>StubMain</StartupObject>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/*.cs;TizenStubs.cs;StubMain.cs" />
+  </ItemGroup>
+</Project>

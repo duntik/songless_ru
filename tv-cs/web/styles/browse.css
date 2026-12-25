@@ -1,0 +1,372 @@
+/* Экраны-каталоги: меню, артисты, чемпионы. */
+.tvb {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 2147483000;
+  background: var(--bg);
+  color: #fff;
+  font-family: inherit;
+  overflow: hidden;
+  text-align: left;
+}
+.tvb * {
+  box-sizing: border-box;
+}
+.tvb .hd {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 96px;
+  padding: 0 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  z-index: 3;
+}
+.tvb .lg {
+  font-size: 44px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.tvb .hh {
+  font-size: 19px;
+  color: var(--dim);
+  font-weight: 600;
+}
+.tvb .vp {
+  position: absolute;
+  left: 0;
+  top: 96px;
+  width: 1920px;
+  height: 984px;
+  overflow: hidden;
+}
+.tvb .sc {
+  position: absolute;
+  left: 70px;
+  top: 0;
+  width: 1780px;
+  transition: transform .18s;
+}
+.tvb .st {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin: 18px 0 14px;
+}
+.tvb .row {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.tvb .mt {
+  width: 340px;
+  height: 150px;
+  border-radius: 26px;
+  background: var(--panel);
+  border: 4px solid transparent;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: transform .12s;
+}
+.tvb .mt b {
+  font-size: 30px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+}
+.tvb .mt i {
+  font-size: 17px;
+  font-style: normal;
+  color: var(--dim);
+  margin-top: 6px;
+  font-weight: 600;
+  line-height: 21px;
+}
+.tvb .mt.a {
+  background: linear-gradient(135deg,#34470f,var(--panel) 72%);
+}
+.tvb .mt.a b {
+  color: var(--accent);
+}
+.tvb .ch {
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+  background: var(--panel);
+  border: 4px solid transparent;
+  font-size: 19px;
+  font-weight: 800;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: #c9cee6;
+  flex: none;
+}
+.tvb .ch.on {
+  background: var(--accent);
+  color: #000;
+}
+.tvb .sp {
+  width: 10px;
+  flex: none;
+}
+.tvb input.ch {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  color: #fff;
+  font-family: inherit;
+  text-transform: none;
+}
+.tvb .gr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 20px;
+  padding-bottom: 120px;
+  margin-top: 24px;
+}
+.tvb .cd {
+  width: 280px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 4px solid transparent;
+  padding: 10px;
+  transition: transform .12s;
+}
+.tvb .cv {
+  width: 252px;
+  height: 252px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg,#2a3060,#151936);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  font-size: 90px;
+  font-weight: 900;
+  color: #5660b4;
+}
+.tvb .cv img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.tvb .cv.q img {
+  width: 50%;
+  height: 50%;
+}
+.tvb .cn {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 26px;
+  height: 52px;
+  overflow: hidden;
+  margin-top: 12px;
+  word-break: break-word;
+}
+.tvb .cm {
+  font-size: 16px;
+  color: var(--dim);
+  font-weight: 600;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tvb .f {
+  border-color: var(--accent)!important;
+  transform: scale(1.04);
+}
+.tvb .ch.f {
+  transform: none;
+}
+.tvb .em {
+  font-size: 26px;
+  color: var(--dim);
+  padding: 60px 0;
+  width: 100%;
+  text-align: center;
+}
+.tvb .md {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  background: rgba(5,6,12,.88);
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.tvb .mb {
+  width: 1180px;
+  border-radius: 36px;
+  background: var(--panel);
+  padding: 44px;
+  display: flex;
+  gap: 44px;
+}
+.tvb .mb .cv {
+  width: 400px;
+  height: 400px;
+  flex: none;
+  border-radius: 24px;
+  font-size: 150px;
+}
+.tvb .mr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tvb .mn {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 46px;
+  max-height: 92px;
+  overflow: hidden;
+}
+.tvb .ma {
+  font-size: 20px;
+  color: var(--dim);
+  font-weight: 600;
+  margin: 10px 0 12px;
+}
+.tvb .ob {
+  border-radius: 22px;
+  background: var(--panel2);
+  border: 4px solid transparent;
+  padding: 16px 26px;
+  margin-top: 14px;
+}
+.tvb .ob b {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-style: italic;
+}
+.tvb .ob i {
+  display: block;
+  font-size: 17px;
+  font-style: normal;
+  color: var(--dim);
+  font-weight: 600;
+  margin-top: 4px;
+}
+.tvb .ob.f {
+  background: var(--accent);
+  transform: none;
+}
+.tvb .ob.f b {
+  color: #000;
+}
+.tvb .ob.f i {
+  color: #2c3300;
+}
+.tvb .cd.on {
+  background: #26331a;
+}
+.tvb .cd.on .cn {
+  color: var(--accent);
+}
+.tvb .cv.r {
+  border-radius: 126px;
+}
+.tvb .sl {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dim);
+  margin: 16px 0 0;
+  height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tvb .sl b {
+  color: var(--accent);
+}
+.tvb .lb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding-bottom: 120px;
+  margin-top: 24px;
+}
+.tvb .lr {
+  width: 880px;
+  height: 92px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 4px solid transparent;
+  display: flex;
+  align-items: center;
+  padding: 0 26px;
+}
+.tvb .lr .rk {
+  width: 86px;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--dim);
+  flex: none;
+}
+.tvb .lr.t3 .rk {
+  color: var(--accent);
+}
+.tvb .lr img,.tvb .lr .av {
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  object-fit: cover;
+  flex: none;
+  background: var(--panel2);
+  margin-right: 22px;
+}
+.tvb .lr .un {
+  flex: 1;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tvb .lr .sv {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent);
+  flex: none;
+  margin-left: 20px;
+}
+.tvb .lr.f {
+  transform: none;
+}
+.tvb .row.top {
+  margin-top: 18px;
+}
+/* Переключатель языка в шапке меню. */
+.tvb .hd .hh {
+  margin-left: auto;
+}
+.tvb .hd .lang {
+  margin-left: 32px;
+  height: 52px;
+  font-size: 18px;
+}
