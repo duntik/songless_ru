@@ -61,6 +61,20 @@
   function isDigits(t) { return /^[0-9]{1,2}$/.test(t); }
   function isLen(o) { return o.length > 1 && o.length < 7 && o.charAt(o.length - 1) === 'с' && parseFloat(o) >= 0; }
   function nosp(s) { return String(s).split(' ').join(''); }
+  // Отладка: раз в 15 с, если попыток меньше, чем пройдено шагов, пишем в журнал оболочки, что лежит после якоря.
+  var lastDump = 0;
+  function dumpOnce(anchor, R) {
+    var now = Date.now(); if (now - lastDump < 15000) return;
+    var step = parseFloat(R.len || '0'); if (!(step > 1) || R.rows.length) return;
+    lastDump = now;
+    var out = [], n = 0;
+    all('*').forEach(function (e) {
+      if (n > 80 || !U.after(anchor, e)) return;
+      var o = U.own(e); if (!o) return; n++;
+      out.push(e.tagName.toLowerCase() + (e.closest && e.closest('button') ? '@btn' : '') + (U.vis(e) ? '' : '(hid)') + ':' + o.slice(0, 40));
+    });
+    try { T.post({ action: 'log', msg: 'rows-dump len=' + R.len + ' ' + out.join(' | ') }); } catch (x) {}
+  }
 
   // Шапка игры: режим, очки, счётчик треков.
   function header(R) {
@@ -113,7 +127,15 @@
       var im = aft[0] && aft[0].querySelector('img'); R.cover = im ? im.src : null;
     }
     var end = aft[0] || R.inp; R.rows = [];
-    all('div').forEach(function (d) { var o = U.own(d); if (!o || !end || !U.after(anchor, d) || !U.after(d, end) || !U.vis(d)) return; R.rows.push({ t: o, c: nosp(getComputedStyle(d).color) }); });
+    // Попытки: любой видимый текст между якорем и первой кнопкой. Время плеера (0:00.0) и длина отрывка — не попытки.
+    // Текст попытки бывает и прямо в div, и во вложенном span — берём самый внешний элемент с текстом.
+    var seen = [];
+    all('div,span,p').forEach(function (d) {
+      if (!end || !U.after(anchor, d) || !U.after(d, end) || !U.vis(d) || (d.closest && d.closest('button'))) return;
+      var o = U.own(d); if (!o || /^[0-9:.\s\/]+$/.test(o) || isLen(o)) return;
+      for (var z = 0; z < seen.length; z++) if (seen[z].contains(d)) return;
+      seen.push(d); R.rows.push({ t: o, c: nosp(getComputedStyle(d).color) });
+    });
     R.len = ''; R.time = '';
     all('span').forEach(function (s) {
       if (!U.after(anchor, s)) return;
@@ -122,6 +144,7 @@
       if (!R.time && t.indexOf(':') > 0 && t.indexOf('/') > 0 && t.length < 24) R.time = t;
     });
     header(R);
+    dumpOnce(anchor, R);
     R.tabView = R.tabs.map(function (b) { var cs = getComputedStyle(b); return { t: U.txt(b), bg: nosp(cs.backgroundColor), c: nosp(cs.color), bd: nosp(cs.borderTopColor) }; });
     return R;
   };
