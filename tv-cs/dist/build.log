@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  Restored /home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj (in 1.22 sec).
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(26,29): warning CS0108: 'App.AppId' hides inherited member 'NUIApplication.AppId'. Use the new keyword if hiding was intended. [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(27,29): warning CS0108: 'App.Version' hides inherited member 'Application.Version'. Use the new keyword if hiding was intended. [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(74,29): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(75,27): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(427,29): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+
+Build FAILED.
+
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(26,29): warning CS0108: 'App.AppId' hides inherited member 'NUIApplication.AppId'. Use the new keyword if hiding was intended. [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(27,29): warning CS0108: 'App.Version' hides inherited member 'Application.Version'. Use the new keyword if hiding was intended. [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(74,29): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(75,27): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+/home/runner/work/songless_ru/songless_ru/tv-cs/build/App.cs(427,29): error CS0104: 'Path' is an ambiguous reference between 'System.IO.Path' and 'Tizen.NUI.Path' [/home/runner/work/songless_ru/songless_ru/tv-cs/build/Songless.csproj]
+    2 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:02.82
